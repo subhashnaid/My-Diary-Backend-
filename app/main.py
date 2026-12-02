@@ -35,11 +35,12 @@ app = FastAPI(
 # CORS Middleware
 origins = settings.CORS_ORIGINS
 if isinstance(origins, str):
-    origins = [o.strip() for o in origins.split(",")]
+    origins = [o.strip() for o in origins.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins if origins else ["*"],
+    allow_origin_regex=r"^https://.*\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
