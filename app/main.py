@@ -95,7 +95,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 FRONTEND_DIST = os.path.join(ROOT_DIR, "frontend", "dist")
 PUBLIC_DIR = os.path.join(ROOT_DIR, "public")
 
-if os.path.isdir(FRONTEND_DIST):
+if os.path.isfile(os.path.join(FRONTEND_DIST, "index.html")):
     assets_dir = os.path.join(FRONTEND_DIST, "assets")
     if os.path.isdir(assets_dir):
         app.mount("/assets", StaticFiles(directory=assets_dir), name="react_assets")
@@ -106,18 +106,21 @@ if os.path.isdir(FRONTEND_DIST):
         if full_path and os.path.isfile(file_path):
             return FileResponse(file_path)
         return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
-elif os.path.isdir(PUBLIC_DIR):
+elif os.path.isfile(os.path.join(PUBLIC_DIR, "index.html")):
     @app.get("/", tags=["Frontend"], include_in_schema=False)
     async def serve_index():
         return FileResponse(os.path.join(PUBLIC_DIR, "index.html"))
 
     @app.get("/dashboard", tags=["Frontend"], include_in_schema=False)
     async def serve_dashboard():
-        return FileResponse(os.path.join(PUBLIC_DIR, "dashboard.html"))
+        dashboard_path = os.path.join(PUBLIC_DIR, "dashboard.html")
+        if os.path.isfile(dashboard_path):
+            return FileResponse(dashboard_path)
+        return FileResponse(os.path.join(PUBLIC_DIR, "index.html"))
 
     app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=False), name="static")
 else:
-    @app.get("/", tags=["API Info"], include_in_schema=False)
+    @app.api_route("/", methods=["GET", "HEAD"], tags=["API Info"], include_in_schema=False)
     def api_root():
         return {
             "name": "MyDiary API",
